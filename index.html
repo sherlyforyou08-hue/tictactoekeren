@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Pastel Tic Tac Toe</title>
+
+<style>
+/* Load Poppins font for aesthetics */
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 10px;
+    min-height: 100vh;
+    box-sizing: border-box;
+    /* Background pastel gradasi bergerak */
+    background: linear-gradient(120deg, #e8d9ff, #ffd9dc, #d9fff2);
+    background-size: 300% 300%;
+    animation: pastelFlow 12s ease infinite;
+}
+
+@keyframes pastelFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+h1 {
+    margin-top: 0;
+    font-size: clamp(28px, 6vw, 36px);
+    color: #6a6a6a;
+    text-shadow: 0 0 8px #ffffff;
+    margin-bottom: 5px;
+}
+
+.credit {
+    font-size: 14px;
+    color: #777;
+    margin-bottom: 25px;
+}
+
+#menu {
+    margin-top: 20px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+button {
+    padding: 12px 25px;
+    margin: 8px 0;
+    border: none;
+    border-radius: 12px;
+    background-color: #ffe2ec;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    color: #4b2d88;
+    transition: 0.3s;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+button:hover {
+    background-color: #ffc2da;
+    transform: scale(1.02);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+#status {
+    margin: 15px 0 20px 0;
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 600;
+    color: #7d4d9b;
+    min-height: 30px;
+}
+
+#gameBoard {
+    display: none;
+    margin: 0 auto;
+    width: 320px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    max-width: 95vw;
+}
+
+.cell {
+    width: 100%;
+    height: 100px;
+    background-color: #ffffffaa;
+    backdrop-filter: blur(4px);
+    border-radius: 15px;
+    font-size: clamp(38px, 10vw, 48px);
+    font-weight: bold;
+    color: #8b6ae0; /* Warna X/O */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.3s;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    aspect-ratio: 1 / 1;
+}
+
+.cell:hover {
+    background-color: #ffffffdd;
+    transform: scale(1.05);
+}
+
+#questionBox {
+    display: none;
+    margin-top: 25px;
+    background: #ffffffaa;
+    backdrop-filter: blur(5px);
+    padding: 15px;
+    border-radius: 15px;
+    width: clamp(250px, 80vw, 350px);
+    font-size: 18px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    color: #4b2d88;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+#questionBox input {
+    padding: 8px;
+    width: 80px;
+    border-radius: 8px;
+    border: 1px solid #ffc2da;
+    text-align: center;
+    font-size: 1em;
+}
+
+/* Custom Modal/Message Box Styling */
+#messageModal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.4);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+#modalContent {
+    background: #fff;
+    padding: 30px 40px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    transform: scale(0.95);
+    animation: bounceIn 0.3s forwards;
+}
+
+@keyframes bounceIn {
+    to { transform: scale(1); }
+}
+
+#modalText {
+    color: #6b41c8;
+    margin-bottom: 20px;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+#modalContent button {
+    background-color: #d9c7ff;
+    color: #4b2d88;
+    box-shadow: 0 4px #bda4ea;
+    padding: 10px 20px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Pastel Tic Tac Toe</h1>
+<div class="credit">Created by: <b>Hasna Rihhadatulaisy / XI-C / 17</b></div>
+
+<div id="menu">
+    <button onclick="startGame('pvp')">Main Dengan Teman</button>
+    <button onclick="startGame('cpu')">Main Lawan Komputer</button>
+</div>
+
+<!-- Status Div Added Here -->
+<div id="status">Pilih mode permainan.</div>
+
+<div id="questionBox">
+    <div id="questionText"></div>
+    <input type="number" id="answerInput" placeholder="Jawaban" onkeydown="if(event.key === 'Enter') submitAnswer()">
+    <button onclick="submitAnswer()">OK</button>
+</div>
+
+<div id="gameBoard">
+    <!-- Cells are dynamically indexed by the script -->
+    <div class="cell" data-index="0" onclick="selectCell(0)"></div>
+    <div class="cell" data-index="1" onclick="selectCell(1)"></div>
+    <div class="cell" data-index="2" onclick="selectCell(2)"></div>
+    <div class="cell" data-index="3" onclick="selectCell(3)"></div>
+    <div class="cell" data-index="4" onclick="selectCell(4)"></div>
+    <div class="cell" data-index="5" onclick="selectCell(5)"></div>
+    <div class="cell" data-index="6" onclick="selectCell(6)"></div>
+    <div class="cell" data-index="7" onclick="selectCell(7)"></div>
+    <div class="cell" data-index="8" onclick="selectCell(8)"></div>
+</div>
+
+<!-- Custom Message Modal to replace alert() -->
+<div id="messageModal" style="display:none;">
+    <div id="modalContent">
+        <h2 id="modalText"></h2>
+        <button onclick="resetGame()">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+let board = ["", "", "", "", "", "", "", "", ""];
+let currentPlayer = "X";
+let mode = null;
+let savedIndex = null;
+let gameActive = false; // Flag untuk status permainan
+
+const statusDiv = document.getElementById('status');
+const WIN_PATTERNS = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+];
+
+// --- FUNGSI UTAMA GAME STATE ---
+
+// Menampilkan kotak pesan kustom (menggantikan alert)
+function displayMessage(text) {
+    document.getElementById("modalText").innerText = text;
+    document.getElementById("messageModal").style.display = "flex";
+}
+
+// Reset dan kembali ke menu (menggantikan location.reload)
+function resetGame() {
+    document.getElementById("messageModal").style.display = "none";
+    document.getElementById("gameBoard").style.display = "none";
+    document.getElementById("questionBox").style.display = "none";
+    document.getElementById("menu").style.display = "flex";
+    
+    // Reset core game state
+    board = ["", "", "", "", "", "", "", "", ""];
+    currentPlayer = "X";
+    mode = null;
+    savedIndex = null;
+    gameActive = false;
+    statusDiv.innerText = 'Pilih mode permainan.';
+    
+    // Clear the board display
+    const cells = document.getElementsByClassName("cell");
+    for (let cell of cells) {
+        cell.innerText = "";
+    }
+}
+
+// Mulai permainan
+function startGame(selectedMode) {
+    mode = selectedMode;
+    // Clear board and reset markers
+    const cells = document.getElementsByClassName("cell");
+    for (let cell of cells) {
+        cell.innerText = "";
+    }
+
+    document.getElementById("menu").style.display = "none";
+    document.getElementById("gameBoard").style.display = "grid";
+    document.getElementById("questionBox").style.display = "none";
+    
+    statusDiv.innerText = 'Giliran Pemain X';
+    gameActive = true;
+}
+
+// Generate soal matematika
+function generateQuestion() {
+    // Angka 1 sampai 10 untuk operasi yang lebih sederhana
+    let a = Math.floor(Math.random() * 10) + 1;
+    let b = Math.floor(Math.random() * 10) + 1;
+    let ops = ["+", "-", "*"];
+    let op = ops[Math.floor(Math.random() * ops.length)];
+    let ans;
+    let q;
+
+    if (op === "-") {
+        // Pastikan tidak menghasilkan angka negatif
+        if (a < b) {
+            ans = b - a;
+            q = `${b} - ${a}`;
+        } else {
+            ans = a - b;
+            q = `${a} - ${b}`;
+        }
+    } else {
+        ans = eval(`${a}${op}${b}`);
+        q = `${a} ${op} ${b}`;
+    }
+
+    return { q, ans };
+}
+
+let currentQuestion = null;
+
+// Saat klik kotak
+function selectCell(index) {
+    if (board[index] !== "" || !gameActive) return;
+
+    savedIndex = index;
+
+    currentQuestion = generateQuestion();
+    document.getElementById("questionText").innerText =
+        "Jawab dulu: " + currentQuestion.q + " = ?";
+    document.getElementById("answerInput").value = "";
+    document.getElementById("questionBox").style.display = "flex";
+    document.getElementById("answerInput").focus();
+}
+
+// Cek menang
+function checkWin(p) {
+    return WIN_PATTERNS.some(pattern =>
+        pattern.every(i => board[i] === p)
+    );
+}
+
+// Pindah giliran pemain
+function switchPlayer() {
+    currentPlayer = currentPlayer === "X" ? "O" : "X";
+    if (gameActive) {
+        statusDiv.innerText = `Giliran Pemain ${currentPlayer}`;
+    }
+}
+
+// Menaruh tanda dan cek menang/seri
+function placeMark(index, player) {
+    board[index] = player;
+    document.querySelector(`[data-index="${index}"]`).innerText = player;
+
+    if (checkWin(player)) {
+        gameActive = false;
+        displayMessage("Pemain " + player + " Menang!");
+        return true;
+    }
+    
+    // Cek Seri
+    if (board.every(cell => cell !== "")) {
+        gameActive = false;
+        displayMessage("Seri!");
+        return true;
+    }
+    return false;
+}
+
+// Submit jawaban
+function submitAnswer() {
+    let ans = Number(document.getElementById("answerInput").value);
+    document.getElementById("questionBox").style.display = "none";
+
+    if (!gameActive || savedIndex === null) return;
+
+    if (ans === currentQuestion.ans) {
+        // Jawaban Benar: Tempatkan tanda
+        if (placeMark(savedIndex, currentPlayer)) {
+            savedIndex = null;
+            return; // Game over (Win/Draw)
+        }
+
+        // Pindah giliran
+        switchPlayer();
+        
+        // Giliran Komputer
+        if (mode === "cpu" && currentPlayer === "O" && gameActive) {
+            statusDiv.innerText = "Komputer Sedang Berpikir...";
+            setTimeout(cpuMove, 700);
+        }
+    } else {
+        // Jawaban Salah: Pindah giliran
+        statusDiv.innerText = "Jawaban Salah! Giliran Pindah ke Pemain " + (currentPlayer === "X" ? "O" : "X");
+        switchPlayer();
+        
+        // Giliran Komputer
+        if (mode === "cpu" && currentPlayer === "O" && gameActive) {
+            statusDiv.innerText = "Komputer Sedang Berpikir...";
+            setTimeout(cpuMove, 700);
+        }
+    }
+    savedIndex = null; // Hapus indeks yang tersimpan
+}
+
+
+// --- LOGIKA AI CERDAS ---
+function cpuMove() {
+    const emptyIndices = board
+        .map((v, i) => (v === "" ? i : null))
+        .filter(i => i !== null);
+
+    if (emptyIndices.length === 0 || !gameActive) return;
+
+    // Helper untuk mencari langkah yang menang/memblokir
+    const findMove = (player) => {
+        for (const i of emptyIndices) {
+            board[i] = player; // Simulasikan langkah
+            if (checkWin(player)) {
+                board[i] = ""; // Kembalikan simulasi
+                return i; // Ditemukan langkah menang/memblokir
+            }
+            board[i] = ""; // Kembalikan simulasi
+        }
+        return null;
+    };
+
+    let move = null;
+    const cpuPlayer = "O";
+    const humanPlayer = "X";
+
+    // 1. Cek Komputer Menang
+    move = findMove(cpuPlayer);
+    if (move !== null) {
+        placeMark(move, cpuPlayer);
+        switchPlayer();
+        return;
+    }
+
+    // 2. Cek Blokir Pemain
+    move = findMove(humanPlayer);
+    if (move !== null) {
+        placeMark(move, cpuPlayer);
+        switchPlayer();
+        return;
+    }
+
+    // 3. Cadangan: Ambil Tengah (4)
+    if (board[4] === "") {
+        placeMark(4, cpuPlayer);
+        switchPlayer();
+        return;
+    }
+
+    // 4. Cadangan: Ambil Sudut (0, 2, 6, 8)
+    const corners = [0, 2, 6, 8].filter(i => board[i] === "");
+    if (corners.length > 0) {
+        move = corners[Math.floor(Math.random() * corners.length)];
+        placeMark(move, cpuPlayer);
+        switchPlayer();
+        return;
+    }
+
+    // 5. Cadangan: Ambil tempat kosong lainnya secara acak
+    if (emptyIndices.length > 0) {
+        move = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        placeMark(move, cpuPlayer);
+        switchPlayer();
+    }
+}
+</script>
+
+</body>
+</html>
